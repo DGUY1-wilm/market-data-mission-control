@@ -1,0 +1,38 @@
+16:21:40 [baseline] === baseline : consumer-crash, producer-down, kafka-down, slow-consumer, bad-release-health, bad-release-stale x 3 ===
+16:21:45 [baseline] --- consumer-crash run 1
+16:22:41 [baseline] pages=2 detect= alerts=[ServiceDown/portfolio-consumer@21s; StalePrices/portfolio-consumer@21s] stale=46s router_fail=0s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=56 
+16:22:46 [baseline] --- consumer-crash run 2
+16:23:41 [baseline] pages=2 detect= alerts=[ServiceDown/portfolio-consumer@20s; StalePrices/portfolio-consumer@25s] stale=49s router_fail=0s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=55 
+16:23:46 [baseline] --- consumer-crash run 3
+16:24:41 [baseline] pages=2 detect= alerts=[ServiceDown/portfolio-consumer@20s; StalePrices/portfolio-consumer@25s] stale=49s router_fail=0s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=55 
+16:24:46 [baseline] --- producer-down run 1
+16:25:32 [baseline] pages=3 detect=20 alerts=[ServiceDown/price-service@20s; StalePrices/portfolio-consumer@20s; ServiceDown/portfolio-consumer@33s] stale=9s router_fail=12s 5xx= lag(self/ext)=0/0 deploy= rollback= recover=12 
+16:25:37 [baseline] --- producer-down run 2
+16:26:22 [baseline] pages=2 detect=25 alerts=[ServiceDown/price-service@20s; StalePrices/portfolio-consumer@25s; ServiceDown/portfolio-consumer@33s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=11 
+16:26:27 [baseline] --- producer-down run 3
+16:27:12 [baseline] pages=2 detect=20 alerts=[ServiceDown/price-service@20s; StalePrices/portfolio-consumer@20s; ServiceDown/portfolio-consumer@33s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=12 
+16:27:17 [baseline] --- kafka-down run 1
+16:28:57 [baseline] pages=2 detect=24 alerts=[StalePrices/portfolio-consumer@24s; ServiceDown/portfolio-consumer@29s] stale=109s router_fail=0s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=69 
+16:29:02 [baseline] --- kafka-down run 2
+16:30:42 [baseline] pages=2 detect=19 alerts=[StalePrices/portfolio-consumer@19s; ServiceDown/portfolio-consumer@29s] stale=111s router_fail=0s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=69 
+16:30:47 [baseline] --- kafka-down run 3
+16:32:26 [baseline] pages=2 detect=24 alerts=[StalePrices/portfolio-consumer@24s; ServiceDown/portfolio-consumer@29s] stale=110s router_fail=0s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=69 
+16:32:31 [baseline] --- slow-consumer run 1
+16:35:57 [baseline] pages=4 detect=120 alerts=[ServiceDown/portfolio-consumer@19s; StalePrices/portfolio-consumer@24s; ConsumerLag/portfolio-consumer@120s] stale=88s router_fail=0s 5xx= lag(self/ext)=539/0 deploy= rollback= recover=51 
+16:36:02 [baseline] --- slow-consumer run 2
+16:39:26 [baseline] pages=5 detect=119 alerts=[ServiceDown/portfolio-consumer@19s; StalePrices/portfolio-consumer@24s; ConsumerLag/portfolio-consumer@119s] stale=83s router_fail=0s 5xx= lag(self/ext)=540/0 deploy= rollback= recover=50 
+16:39:31 [baseline] --- slow-consumer run 3
+16:43:02 [baseline] pages=5 detect=120 alerts=[ServiceDown/portfolio-consumer@20s; StalePrices/portfolio-consumer@25s; ConsumerLag/portfolio-consumer@120s] stale=88s router_fail=0s 5xx= lag(self/ext)=537/0 deploy= rollback= recover=56 
+16:43:07 [baseline] --- bad-release-health run 1
+16:43:51 [baseline] pages=0 detect= alerts=[] stale=0s router_fail=8s 5xx=27 lag(self/ext)=5/0 deploy=auto-rollback rollback=31.1 recover=5 deploy exit 1
+16:43:56 [baseline] --- bad-release-health run 2
+16:45:37 [baseline] pages=1 detect= alerts=[HighErrorRate/price-service@60s] stale=0s router_fail=8s 5xx=49 lag(self/ext)=5/0 deploy=auto-rollback rollback=31 recover=63 deploy exit 1
+16:45:42 [baseline] --- bad-release-health run 3
+16:46:47 [baseline] pages=0 detect= alerts=[] stale=0s router_fail=8s 5xx=47 lag(self/ext)=5/0 deploy=auto-rollback rollback=31 recover=26 deploy exit 1
+16:46:52 [baseline] --- bad-release-stale run 1
+16:48:17 [baseline] pages=2 detect=55 alerts=[StalePrices/portfolio-consumer@55s; ServiceDown/portfolio-consumer@60s] stale=40s router_fail=0s 5xx=0 lag(self/ext)=5/0 deploy=released rollback= recover=16 deploy exit 0; StalePrices firing at deploy end: True; manual rollback
+16:48:22 [baseline] --- bad-release-stale run 2
+16:49:41 [baseline] pages=1 detect=55 alerts=[StalePrices/portfolio-consumer@55s; ServiceDown/portfolio-consumer@60s] stale=38s router_fail=0s 5xx= lag(self/ext)=5/0 deploy=released rollback= recover=11 deploy exit 0; StalePrices firing at deploy end: True; manual rollback
+16:49:46 [baseline] --- bad-release-stale run 3
+16:51:06 [baseline] pages=2 detect=55 alerts=[StalePrices/portfolio-consumer@55s; ServiceDown/portfolio-consumer@60s] stale=39s router_fail=0s 5xx= lag(self/ext)=5/0 deploy=released rollback= recover=10 deploy exit 0; StalePrices firing at deploy end: True; manual rollback
+16:51:06 [baseline] === baseline done ===

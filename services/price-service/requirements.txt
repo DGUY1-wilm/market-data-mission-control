@@ -1,0 +1,4 @@
+flask>=3.0,<4
+gunicorn>=22,<24
+prometheus-client>=0.20,<1
+confluent-kafka>=2.6,<3

@@ -1,0 +1,152 @@
+# Unit tests for the alert rules. Run with:
+#   promtool test rules monitoring/prometheus/alerts_test.yml
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 5s
+
+tests:
+  # Two failed probes is a blip: no alert. Three in a row: alert.
+  - interval: 5s
+    input_series:
+      - series: 'probe_success{job="health", service="price-service"}'
+        values: "1 1 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: ServiceDown
+        exp_alerts: []
+      - eval_time: 25s
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: health, service: price-service }
+            exp_annotations:
+              summary: "price-service failed its health check 3 times in a row"
+              runbook: docs/runbook.md#servicedown
+
+  # The inhibition helper fires on the first failed probe, well before ServiceDown.
+  - interval: 5s
+    input_series:
+      - series: 'probe_success{job="health", service="price-service"}'
+        values: "1 0 0 1 1 1 1 1 1 1 1 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 0s
+        alertname: ProbeFailing
+        exp_alerts: []
+      - eval_time: 5s
+        alertname: ProbeFailing
+        exp_alerts:
+          - exp_labels: { severity: info, job: health, service: price-service }
+            exp_annotations:
+              summary: "price-service health probe failing (inhibition only, never pages)"
+      # Probe recovered at 15s; keep_firing_for holds it 45s more...
+      - eval_time: 55s
+        alertname: ProbeFailing
+        exp_alerts:
+          - exp_labels: { severity: info, job: health, service: price-service }
+            exp_annotations:
+              summary: "price-service health probe failing (inhibition only, never pages)"
+      # ...then it clears.
+      - eval_time: 65s
+        alertname: ProbeFailing
+        exp_alerts: []
+
+  # Kafka is probed over TCP by a separate job; same alert.
+  - interval: 5s
+    input_series:
+      - series: 'probe_success{job="health-tcp", service="kafka"}'
+        values: "0 0 0 0"
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: health-tcp, service: kafka }
+            exp_annotations:
+              summary: "kafka failed its health check 3 times in a row"
+              runbook: docs/runbook.md#servicedown
+
+  # Nothing arriving: arrival age climbs.
+  - interval: 5s
+    input_series:
+      - series: 'last_price_age_seconds{service="portfolio-consumer"}'
+        values: "1 2 12"
+      - series: 'price_event_age_seconds{service="portfolio-consumer"}'
+        values: "1 2 3"
+    alert_rule_test:
+      - eval_time: 5s
+        alertname: StalePrices
+        exp_alerts: []
+      - eval_time: 10s
+        alertname: StalePrices
+        exp_alerts:
+          - exp_labels: { severity: critical, service: portfolio-consumer }
+            exp_annotations:
+              summary: "portfolio-consumer: newest price is 12s old (limit 10s)"
+              runbook: docs/runbook.md#staleprices
+
+  # Prices arriving constantly, but from a backlog: only event age catches it.
+  - interval: 5s
+    input_series:
+      - series: 'last_price_age_seconds{service="portfolio-consumer"}'
+        values: "0.1 0.1 0.1"
+      - series: 'price_event_age_seconds{service="portfolio-consumer"}'
+        values: "2 8 30"
+    alert_rule_test:
+      - eval_time: 10s
+        alertname: StalePrices
+        exp_alerts:
+          - exp_labels: { severity: critical, service: portfolio-consumer }
+            exp_annotations:
+              summary: "portfolio-consumer: newest price is 30s old (limit 10s)"
+              runbook: docs/runbook.md#staleprices
+
+  # Lag above 50 must last a full minute before it fires.
+  - interval: 15s
+    input_series:
+      - series: 'kafka_consumergroup_lag{group="portfolio-consumer", topic="prices", partition="0"}'
+        values: "0 100 100 100 100 100 100"
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: ConsumerLag
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: ConsumerLag
+        exp_alerts:
+          - exp_labels: { severity: warning, service: portfolio-consumer, group: portfolio-consumer }
+            exp_annotations:
+              summary: "consumer group portfolio-consumer is 100 messages behind for over 1 minute"
+              runbook: docs/runbook.md#consumerlag
+
+  - interval: 30s
+    input_series:
+      - series: 'kafka_lag_monitor_up'
+        values: "1 0 0 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: LagMonitorFailing
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: LagMonitorFailing
+        exp_alerts:
+          - exp_labels: { severity: warning, service: lag-monitor }
+            exp_annotations:
+              summary: "lag-monitor cannot measure consumer lag"
+              runbook: docs/runbook.md#lagmonitorfailing
+
+  # 10 req/s total, 2 req/s failing = 20% errors.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{service="price-service", status="200"}'
+        values: "0+120x10"
+      - series: 'http_requests_total{service="price-service", status="500"}'
+        values: "0+30x10"
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: HighErrorRate
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: warning, service: price-service }
+            exp_annotations:
+              summary: "price-service: 20% of requests are failing (limit 5%)"
+              runbook: docs/runbook.md#higherrorrate

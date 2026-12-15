@@ -1,0 +1,61 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # Each service's own /metrics.
+  # Both colors are scraped; the idle one still reports metrics.
+  - job_name: services
+    static_configs:
+      - targets: ["price-blue:8000"]
+        labels: { service: price-service, color: blue }
+      - targets: ["price-green:8000"]
+        labels: { service: price-service, color: green }
+      - targets: ["portfolio-consumer:8001"]
+        labels: { service: portfolio-consumer }
+      - targets: ["lag-monitor:9308"]
+        labels: { service: lag-monitor }
+
+  # Kafka has no HTTP health endpoint: check that the broker port accepts TCP.
+  - job_name: health-tcp
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ["kafka:9092"]
+        labels: { service: kafka }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # Health checks from OUTSIDE the services: blackbox_exporter calls /health and
+  # reports probe_success (1 = HTTP 2xx, 0 = error, timeout, or service gone).
+  - job_name: health
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      # Probe through the router: this is the health users actually get.
+      - targets: ["http://price-router:8080/health"]
+        labels: { service: price-service }
+      - targets: ["http://portfolio-consumer:8001/health"]
+        labels: { service: portfolio-consumer }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

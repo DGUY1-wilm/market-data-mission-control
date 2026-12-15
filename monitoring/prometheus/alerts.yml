@@ -1,0 +1,80 @@
+groups:
+  - name: mission-control
+    rules:
+      # Health probes run every 5 s, so "every probe in the last 15 s failed"
+      # means about 3 failures in a row. One blip does not page.
+      # Covers HTTP services (/health) and Kafka (TCP connect).
+      - alert: ServiceDown
+        expr: max_over_time(probe_success{job=~"health|health-tcp"}[15s]) == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} failed its health check 3 times in a row"
+          runbook: docs/runbook.md#servicedown
+
+      # Never pages (routed to a null receiver). Fires on the FIRST failed probe so
+      # Alertmanager knows the cause before the StalePrices symptom (which needs
+      # ~10 s) can fire, and suppresses it. ServiceDown alone was too slow: it needs
+      # ~15-20 s, and in 2 of 6 measured runs StalePrices paged first.
+      # keep_firing_for: stays on 45 s after the probe recovers, while the consumer
+      # drains its backlog. Without it, StalePrices paged right after Kafka came back
+      # (measured: 1 of 3 runs). Still-stale prices after that window DO page.
+      - alert: ProbeFailing
+        expr: probe_success{job=~"health|health-tcp"} == 0
+        keep_firing_for: 45s
+        labels:
+          severity: info
+        annotations:
+          summary: "{{ $labels.service }} health probe failing (inhibition only, never pages)"
+
+      # Symptom alert: the portfolio is being valued on old prices.
+      # Uses the WORSE of two ages:
+      #   last_price_age_seconds   time since a price ARRIVED (catches "nothing arriving")
+      #   price_event_age_seconds  age of the newest price by producer time
+      #                            (catches "arriving, but from a backlog")
+      - alert: StalePrices
+        expr: |
+          max by (service) (
+            {__name__=~"last_price_age_seconds|price_event_age_seconds"}
+          ) > 10
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }}: newest price is {{ $value | humanize }}s old (limit 10s)"
+          runbook: docs/runbook.md#staleprices
+
+      # Lag measured OUTSIDE the consumer (lag-monitor): keeps counting while the
+      # consumer is dead, and does not reset when it restarts.
+      # Producer sends 5 events/s, so 50 messages is ~10 s of data behind.
+      - alert: ConsumerLag
+        expr: sum by (group) (kafka_consumergroup_lag) > 50
+        for: 1m
+        labels:
+          severity: warning
+          service: portfolio-consumer
+        annotations:
+          summary: "consumer group {{ $labels.group }} is {{ $value }} messages behind for over 1 minute"
+          runbook: docs/runbook.md#consumerlag
+
+      # Watch the watcher: if lag can't be measured, ConsumerLag can't fire.
+      - alert: LagMonitorFailing
+        expr: kafka_lag_monitor_up == 0 or absent(kafka_lag_monitor_up)
+        for: 2m
+        labels:
+          severity: warning
+          service: lag-monitor
+        annotations:
+          summary: "lag-monitor cannot measure consumer lag"
+          runbook: docs/runbook.md#lagmonitorfailing
+
+      # Share of API requests returning 5xx over the last minute.
+      - alert: HighErrorRate
+        expr: |
+          sum by (service) (rate(http_requests_total{status=~"5.."}[1m]))
+            / sum by (service) (rate(http_requests_total[1m])) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }}: {{ $value | humanizePercentage }} of requests are failing (limit 5%)"
+          runbook: docs/runbook.md#higherrorrate

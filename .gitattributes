@@ -1,0 +1,5 @@
+# Keep LF line endings everywhere, also on Windows checkouts. The deploy state files
+# (deploy/active/*) are read by nginx, Docker Compose and the services; a CRLF there
+# would turn "1.0.0" into "1.0.0\r" and break the deploy script's version check.
+* text=auto eol=lf
+*.png binary

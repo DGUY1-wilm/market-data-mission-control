@@ -1,0 +1,41 @@
+route:
+  receiver: alert-sink
+  group_by: [alertname, service]
+  group_wait: 5s        # short for a lab; real setups wait longer to batch alerts
+  # How often an EXISTING group sends updates. Prometheus re-sends resolved alerts for
+  # 15 min, so a repeat outage joins an existing group and waits for this tick. At 30 s a
+  # ~25 s outage could fire and resolve between ticks and never page (measured once).
+  group_interval: 5s
+  repeat_interval: 1h
+  routes:
+    # ProbeFailing exists only to drive inhibition (below). It never pages.
+    - matchers:
+        - severity = "info"
+      receiver: "null"
+
+receivers:
+  - name: alert-sink
+    webhook_configs:
+      - url: http://alert-sink:9095/alerts
+        send_resolved: true   # also report when an alert clears
+  - name: "null"              # no integrations: alerts routed here are dropped
+
+# One incident, one page. If the price service, Kafka or the portfolio service itself
+# is down, stale prices are an expected CONSEQUENCE: page for the cause, not for every
+# symptom. (StalePrices still shows in Prometheus; it just doesn't notify.)
+inhibit_rules:
+  # From the first failed probe (~0-5 s). StalePrices needs >10 s of staleness, so the
+  # cause is always known first. A delay-based fix (holding StalePrices 20 s) still
+  # double-paged in 2 of 6 runs: an existing alert group skips group_wait.
+  - source_matchers:
+      - alertname = "ProbeFailing"
+      - service =~ "price-service|kafka|portfolio-consumer"
+    target_matchers:
+      - alertname = "StalePrices"
+  # ...and for as long as the outage is confirmed (ServiceDown stays firing ~15 s
+  # after recovery, while the backlog drains).
+  - source_matchers:
+      - alertname = "ServiceDown"
+      - service =~ "price-service|kafka|portfolio-consumer"
+    target_matchers:
+      - alertname = "StalePrices"

@@ -1,0 +1,38 @@
+16:52:44 [after-fixes] === after-fixes : consumer-crash, producer-down, kafka-down, slow-consumer, bad-release-health, bad-release-stale x 3 ===
+16:52:49 [after-fixes] --- consumer-crash run 1
+16:53:09 [after-fixes] pages=0 detect= alerts=[] stale=1s router_fail=0s 5xx= lag(self/ext)=9/0 deploy= rollback= recover=20 
+16:53:14 [after-fixes] --- consumer-crash run 2
+16:53:35 [after-fixes] pages=0 detect= alerts=[] stale=2s router_fail=0s 5xx= lag(self/ext)=9/0 deploy= rollback= recover=20 
+16:53:40 [after-fixes] --- consumer-crash run 3
+16:54:01 [after-fixes] pages=0 detect= alerts=[] stale=2s router_fail=0s 5xx= lag(self/ext)=5/0 deploy= rollback= recover=20 
+16:54:06 [after-fixes] --- producer-down run 1
+16:54:52 [after-fixes] pages=1 detect=22 alerts=[ServiceDown/price-service@22s; StalePrices/portfolio-consumer@22s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=13 
+16:54:57 [after-fixes] --- producer-down run 2
+16:55:42 [after-fixes] pages=1 detect=20 alerts=[ServiceDown/price-service@20s; StalePrices/portfolio-consumer@20s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=11 
+16:55:47 [after-fixes] --- producer-down run 3
+16:56:32 [after-fixes] pages=1 detect=20 alerts=[ServiceDown/price-service@20s; StalePrices/portfolio-consumer@20s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=11 
+16:56:37 [after-fixes] --- kafka-down run 1
+16:57:42 [after-fixes] pages=1 detect=19 alerts=[ServiceDown/kafka@19s; StalePrices/portfolio-consumer@19s] stale=61s router_fail=0s 5xx= lag(self/ext)=5/60 deploy= rollback= recover=34 
+16:57:47 [after-fixes] --- kafka-down run 2
+16:58:52 [after-fixes] pages=1 detect=19 alerts=[ServiceDown/kafka@19s; StalePrices/portfolio-consumer@19s] stale=60s router_fail=0s 5xx= lag(self/ext)=5/60 deploy= rollback= recover=34 
+16:58:57 [after-fixes] --- kafka-down run 3
+17:00:02 [after-fixes] pages=2 detect=19 alerts=[ServiceDown/kafka@19s; StalePrices/portfolio-consumer@19s] stale=62s router_fail=0s 5xx= lag(self/ext)=5/55 deploy= rollback= recover=34 
+17:00:07 [after-fixes] --- slow-consumer run 1
+17:02:52 [after-fixes] pages=2 detect=84 alerts=[StalePrices/portfolio-consumer@29s; ConsumerLag/portfolio-consumer@84s] stale=190s router_fail=0s 5xx= lag(self/ext)=479/461 deploy= rollback= recover=11 
+17:02:57 [after-fixes] --- slow-consumer run 2
+17:05:47 [after-fixes] pages=2 detect=84 alerts=[StalePrices/portfolio-consumer@24s; ConsumerLag/portfolio-consumer@84s] stale=191s router_fail=0s 5xx= lag(self/ext)=450/454 deploy= rollback= recover=16 
+17:05:52 [after-fixes] --- slow-consumer run 3
+17:08:42 [after-fixes] pages=2 detect=84 alerts=[StalePrices/portfolio-consumer@24s; ConsumerLag/portfolio-consumer@84s] stale=191s router_fail=0s 5xx= lag(self/ext)=450/457 deploy= rollback= recover=16 
+17:08:47 [after-fixes] --- bad-release-health run 1
+17:09:31 [after-fixes] pages=0 detect= alerts=[] stale=0s router_fail=9s 5xx=28 lag(self/ext)=5/5 deploy=auto-rollback rollback=31.1 recover=5 deploy exit 1
+17:09:36 [after-fixes] --- bad-release-health run 2
+17:11:17 [after-fixes] pages=1 detect= alerts=[HighErrorRate/price-service@60s] stale=0s router_fail=8s 5xx=50 lag(self/ext)=5/5 deploy=auto-rollback rollback=31.1 recover=63 deploy exit 1
+17:11:22 [after-fixes] --- bad-release-health run 3
+17:12:05 [after-fixes] pages=0 detect= alerts=[] stale=0s router_fail=8s 5xx=48 lag(self/ext)=5/5 deploy=auto-rollback rollback=31.1 recover=5 deploy exit 1
+17:12:10 [after-fixes] --- bad-release-stale run 1
+17:13:22 [after-fixes] pages=1 detect=51 alerts=[StalePrices/portfolio-consumer@51s] stale=22s router_fail=0s 5xx=0 lag(self/ext)=5/0 deploy=auto-rollback rollback=49.7 recover=15 deploy exit 1
+17:13:27 [after-fixes] --- bad-release-stale run 2
+17:14:37 [after-fixes] pages=1 detect=54 alerts=[StalePrices/portfolio-consumer@54s] stale=25s router_fail=0s 5xx= lag(self/ext)=5/0 deploy=auto-rollback rollback=51.6 recover=11 deploy exit 1
+17:14:42 [after-fixes] --- bad-release-stale run 3
+17:15:52 [after-fixes] pages=1 detect=55 alerts=[StalePrices/portfolio-consumer@55s] stale=24s router_fail=0s 5xx= lag(self/ext)=5/0 deploy=auto-rollback rollback=51.8 recover=11 deploy exit 1
+17:15:52 [after-fixes] === after-fixes done ===

@@ -1,0 +1,16 @@
+[tool.ruff]
+line-length = 100
+src = [
+  "services/price-service",
+  "services/portfolio-consumer",
+  "services/alert-sink",
+  "services/lag-monitor",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+  "services/price-service/tests",
+  "services/portfolio-consumer/tests",
+  "services/alert-sink/tests",
+  "services/lag-monitor/tests",
+]

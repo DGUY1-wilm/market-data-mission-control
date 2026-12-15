@@ -1,0 +1,15 @@
+18:02:01 [pager-race-fix] === pager-race-fix : producer-down, kafka-down x 3 ===
+18:02:07 [pager-race-fix] --- producer-down run 1
+18:02:52 [pager-race-fix] pages=0 detect=20 alerts=[StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/4 deploy= rollback= recover=12 
+18:02:57 [pager-race-fix] --- producer-down run 2
+18:03:41 [pager-race-fix] pages=1 detect=20 alerts=[StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=12 
+18:03:46 [pager-race-fix] --- producer-down run 3
+18:04:32 [pager-race-fix] pages=1 detect=20 alerts=[StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=12 
+18:04:37 [pager-race-fix] --- kafka-down run 1
+18:10:08 [pager-race-fix] pages=2 detect=19 alerts=[StalePrices/portfolio-consumer@19s; ServiceDown/kafka@24s; LagMonitorFailing/lag-monitor@134s] stale=59s router_fail=0s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=> 300 
+18:15:09 [pager-race-fix] WARN: system not steady after 300 s, continuing
+18:15:09 [pager-race-fix] --- kafka-down run 2
+18:16:16 [pager-race-fix] pages=1 detect=17 alerts=[LagMonitorFailing/lag-monitor@1s; StalePrices/portfolio-consumer@17s; ServiceDown/kafka@22s] stale=60s router_fail=0s 5xx= lag(self/ext)=5/60 deploy= rollback= recover=37 
+18:16:21 [pager-race-fix] --- kafka-down run 3
+18:17:27 [pager-race-fix] pages=1 detect=19 alerts=[ServiceDown/kafka@19s; StalePrices/portfolio-consumer@19s] stale=60s router_fail=0s 5xx= lag(self/ext)=5/55 deploy= rollback= recover=35 
+18:17:27 [pager-race-fix] === pager-race-fix done ===

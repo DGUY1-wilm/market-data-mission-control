@@ -1,0 +1,14 @@
+18:26:39 [pager-fix-final] === pager-fix-final : producer-down, kafka-down x 3 ===
+18:26:44 [pager-fix-final] --- producer-down run 1
+18:27:32 [pager-fix-final] pages=0 detect=17 alerts=[ProbeFailing/price-service@12s; StalePrices/portfolio-consumer@17s; ServiceDown/price-service@22s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=14 
+18:27:37 [pager-fix-final] --- producer-down run 2
+18:28:22 [pager-fix-final] pages=1 detect=20 alerts=[ProbeFailing/price-service@15s; StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s] stale=9s router_fail=12s 5xx= lag(self/ext)=4/5 deploy= rollback= recover=11 
+18:28:27 [pager-fix-final] --- producer-down run 3
+18:29:12 [pager-fix-final] pages=1 detect=20 alerts=[ProbeFailing/price-service@14s; StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s] stale=9s router_fail=12s 5xx= lag(self/ext)=5/5 deploy= rollback= recover=12 
+18:29:17 [pager-fix-final] --- kafka-down run 1
+18:30:22 [pager-fix-final] pages=1 detect=19 alerts=[ProbeFailing/kafka@14s; StalePrices/portfolio-consumer@19s; ServiceDown/kafka@24s] stale=60s router_fail=0s 5xx= lag(self/ext)=5/55 deploy= rollback= recover=35 
+18:30:27 [pager-fix-final] --- kafka-down run 2
+18:31:32 [pager-fix-final] pages=1 detect=19 alerts=[ProbeFailing/kafka@14s; StalePrices/portfolio-consumer@19s; ServiceDown/kafka@24s] stale=59s router_fail=0s 5xx= lag(self/ext)=5/55 deploy= rollback= recover=34 
+18:31:37 [pager-fix-final] --- kafka-down run 3
+18:32:42 [pager-fix-final] pages=2 detect=19 alerts=[ProbeFailing/kafka@14s; StalePrices/portfolio-consumer@19s; ServiceDown/kafka@24s] stale=60s router_fail=0s 5xx= lag(self/ext)=5/60 deploy= rollback= recover=34 
+18:32:42 [pager-fix-final] === pager-fix-final done ===

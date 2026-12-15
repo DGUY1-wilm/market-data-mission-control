@@ -1,0 +1,8 @@
+"label","experiment","run","started","expected_alert","detect_s","alerts_fired","alert_count","pages","pages_list","stale_s","router_fail_s","app_5xx","max_lag_self","max_lag_ext","deploy_result","switch_s","rollback_after_switch_s","recover_s","notes"
+"pager-fix-v3","producer-down","1","2026-12-14T18:40:28","StalePrices","20","StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s","2","1","ServiceDown/price-service","9","12","","4","5","","","","10",""
+"pager-fix-v3","producer-down","2","2026-12-14T18:41:17","StalePrices","20","StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s","2","1","ServiceDown/price-service","9","12","","5","5","","","","12",""
+"pager-fix-v3","producer-down","3","2026-12-14T18:42:07","StalePrices","20","StalePrices/portfolio-consumer@20s; ServiceDown/price-service@25s","2","1","ServiceDown/price-service","9","12","","5","5","","","","12",""
+"pager-fix-v3","kafka-down","1","2026-12-14T18:42:57","StalePrices","19","StalePrices/portfolio-consumer@19s; ServiceDown/kafka@24s","2","1","ServiceDown/kafka","60","0","","5","60","","","","35",""
+"pager-fix-v3","kafka-down","2","2026-12-14T18:44:07","StalePrices","19","StalePrices/portfolio-consumer@19s; ServiceDown/kafka@24s","2","1","ServiceDown/kafka","60","0","","5","50","","","","34",""
+"pager-fix-v3","kafka-down","3","2026-12-14T18:45:17","StalePrices","19","StalePrices/portfolio-consumer@19s; ServiceDown/kafka@24s","2","1","ServiceDown/kafka","60","0","","5","50","","","","34",""
+"pager-fix-v3","bad-release-stale","1","2026-12-14T18:46:27","StalePrices","49","StalePrices/portfolio-consumer@49s","1","1","StalePrices/portfolio-consumer","17","0","","5","5","auto-rollback","7.1","46.2","10","deploy exit 1"
